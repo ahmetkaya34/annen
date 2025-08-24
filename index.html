@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giriş Paneli</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; overflow: hidden; user-select: none; -webkit-user-select: none; }
+        .video-background { position: fixed; top: 50%; left: 50%; min-width: 100%; min-height: 100%; width: auto; height: auto; transform: translateX(-50%) translateY(-50%); z-index: -2; filter: blur(8px); }
+        .aurora-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.5); z-index: -1; opacity: 0.7; }
+        .glass-effect { background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .aurora-container { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; z-index: -1; pointer-events: none; }
+        .aurora-shape { position: absolute; border-radius: 50%; filter: blur(100px); opacity: 0.4; }
+        .shape1 { width: 400px; height: 400px; background: #00c6ff; top: 10%; left: 20%; animation: move1 20s infinite alternate; }
+        .shape2 { width: 350px; height: 350px; background: #ff007f; top: 50%; left: 60%; animation: move2 25s infinite alternate; }
+        .shape3 { width: 300px; height: 300px; background: #f7ff00; top: 70%; left: 10%; animation: move3 18s infinite alternate; }
+        @keyframes move1 { from { transform: translate(0, 0) rotate(0deg); } to { transform: translate(100px, 50px) rotate(30deg); } }
+        @keyframes move2 { from { transform: translate(0, 0) scale(1); } to { transform: translate(-80px, 40px) scale(1.2); } }
+        @keyframes move3 { from { transform: translate(0, 0); } to { transform: translate(50px, -100px); } }
+        input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 6px; background: rgba(255, 255, 255, 0.2); border-radius: 5px; outline: none; cursor: pointer; }
+        input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 16px; height: 16px; background: #fff; border-radius: 50%; cursor: pointer; }
+    </style>
+</head>
+<body class="bg-gray-900 text-white">
+    <div class="aurora-container"><div class="aurora-shape shape1"></div><div class="aurora-shape shape2"></div><div class="aurora-shape shape3"></div></div>
+    <div class="aurora-overlay"></div>
+    <video playsinline autoplay muted loop class="video-background"><source src="video.mp4" type="video/mp4"></video>
+    <audio id="backgroundMusic" loop><source src="music.mp3" type="audio/mpeg"></audio>
+
+    <div class="min-h-screen flex flex-col items-center justify-center p-4 relative">
+        <div class="w-full max-w-md glass-effect rounded-2xl shadow-2xl p-8 space-y-6">
+            <div class="text-center mb-4"><h1 class="text-3xl font-bold text-white tracking-wider">Giriş Yap</h1><p class="text-gray-300 mt-2">Hesabına erişmek için devam et</p></div>
+            <div class="flex bg-black/20 rounded-lg p-1">
+                <button id="login-tab-button" class="flex-1 py-2.5 text-center font-semibold text-white bg-white/10 rounded-md">Giriş Yap</button>
+                <button id="register-tab-button" class="flex-1 py-2.5 text-center font-semibold text-gray-400 rounded-md">Kayıt Ol</button>
+            </div>
+            <div id="message-area" class="text-sm font-medium text-center p-3 rounded-lg hidden"></div>
+            
+            <form id="login-form" class="space-y-6">
+                <input type="text" id="login-username" class="w-full p-3 bg-black/20 border-transparent rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="Kullanıcı Adı" required>
+                <input type="password" id="login-password" class="w-full p-3 bg-black/20 border-transparent rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="Şifre" required>
+                <button type="submit" id="login-submit-btn" class="w-full p-3 bg-gradient-to-r from-purple-600 to-indigo-600 rounded-lg font-semibold text-white transition-all duration-300 transform hover:scale-105">Giriş Yap</button>
+            </form>
+
+            <form id="register-form" class="space-y-6 hidden">
+                <input type="text" id="register-username" class="w-full p-3 bg-black/20 border-transparent rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="Kullanıcı Adı" required>
+                <input type="password" id="register-password" class="w-full p-3 bg-black/20 border-transparent rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="Şifre" required>
+                <input type="text" id="activation-code" class="w-full p-3 bg-black/20 border-transparent rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="Aktivasyon Kodu" required>
+                <button type="submit" id="register-submit-btn" class="w-full p-3 bg-gradient-to-r from-pink-500 to-rose-500 rounded-lg font-semibold text-white transition-all duration-300 transform hover:scale-105">Hesap Oluştur</button>
+            </form>
+        </div>
+
+        <div class="absolute bottom-8 w-full max-w-md px-4">
+            <div class="glass-effect rounded-xl p-4 flex items-center space-x-4">
+                <button id="music-toggle" class="flex-shrink-0 w-12 h-12 rounded-full flex items-center justify-center text-white hover:bg-white/10 focus:outline-none focus:ring-0 transform hover:scale-110">
+                    <svg id="play-icon" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" /><path d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                    <svg id="pause-icon" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                </button>
+                <div class="w-full flex flex-col"><input type="range" id="music-scrubber" value="0" class="w-full"><div class="flex justify-between text-xs text-gray-300 mt-1"><span id="current-time">0:00</span><span id="total-duration">0:00</span></div></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const loginForm = document.getElementById('login-form'), registerForm = document.getElementById('register-form'), loginTabButton = document.getElementById('login-tab-button'), registerTabButton = document.getElementById('register-tab-button'), messageArea = document.getElementById('message-area'), loginSubmitBtn = document.getElementById('login-submit-btn'), registerSubmitBtn = document.getElementById('register-submit-btn');
+            const musicToggle = document.getElementById('music-toggle'), backgroundMusic = document.getElementById('backgroundMusic'), playIcon = document.getElementById('play-icon'), pauseIcon = document.getElementById('pause-icon'), musicScrubber = document.getElementById('music-scrubber'), currentTimeEl = document.getElementById('current-time'), totalDurationEl = document.getElementById('total-duration');
+            let isPlaying = false, fadeInterval;
+
+            function showMessage(status, text) {
+                messageArea.textContent = text;
+                let typeClass = 'bg-red-500/20 text-red-300';
+                if (status === 'success') typeClass = 'bg-green-500/20 text-green-300';
+                if (status === 'expired' || status === 'banned') typeClass = 'bg-yellow-500/20 text-yellow-300';
+                messageArea.className = `text-sm font-medium text-center p-3 rounded-lg ${typeClass}`;
+                messageArea.classList.remove('hidden');
+            }
+
+            loginTabButton.addEventListener('click', () => {
+                loginForm.classList.remove('hidden'); registerForm.classList.add('hidden');
+                loginTabButton.classList.add('bg-white/10'); registerTabButton.classList.remove('bg-white/10');
+            });
+            registerTabButton.addEventListener('click', () => {
+                loginForm.classList.add('hidden'); registerForm.classList.remove('hidden');
+                registerTabButton.classList.add('bg-white/10'); loginTabButton.classList.remove('bg-white/10');
+            });
+
+            loginForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                loginSubmitBtn.disabled = true; loginSubmitBtn.innerHTML = 'Giriş Yapılıyor...';
+                const data = { username: document.getElementById('login-username').value, password: document.getElementById('login-password').value };
+                try {
+                    const response = await fetch('login.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+                    const result = await response.json();
+                    showMessage(result.status, result.message);
+                    if (result.redirect) { setTimeout(() => window.location.href = result.redirect, 1500); }
+                } catch (error) { showMessage('error', 'Sunucuya bağlanılamadı veya geçersiz yanıt alındı.'); } 
+                finally { loginSubmitBtn.disabled = false; loginSubmitBtn.innerHTML = 'Giriş Yap'; }
+            });
+
+            registerForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                registerSubmitBtn.disabled = true; registerSubmitBtn.innerHTML = 'Hesap Oluşturuluyor...';
+                const data = { username: document.getElementById('register-username').value, password: document.getElementById('register-password').value, activation_code: document.getElementById('activation-code').value };
+                try {
+                    const response = await fetch('register.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+                    const result = await response.json();
+                    showMessage(result.status, result.message);
+                    if (result.status === 'success') { registerForm.reset(); loginTabButton.click(); }
+                } catch (error) { showMessage('error', 'Sunucuya bağlanılamadı veya geçersiz yanıt alındı.'); } 
+                finally { registerSubmitBtn.disabled = false; registerSubmitBtn.innerHTML = 'Hesap Oluştur'; }
+            });
+            
+            function fadeAudio(targetVolume, duration) {
+                clearInterval(fadeInterval);
+                const step = 0.05;
+                const intervalTime = duration / (Math.abs(backgroundMusic.volume - targetVolume) / step);
+                if (targetVolume > 0 && backgroundMusic.paused) { backgroundMusic.volume = 0; backgroundMusic.play().catch(e => {}); }
+                fadeInterval = setInterval(() => {
+                    let currentVolume = backgroundMusic.volume;
+                    if (targetVolume > currentVolume) { backgroundMusic.volume = Math.min(targetVolume, currentVolume + step); } 
+                    else { backgroundMusic.volume = Math.max(targetVolume, currentVolume - step); }
+                    if (Math.abs(backgroundMusic.volume - targetVolume) < step) {
+                        backgroundMusic.volume = targetVolume;
+                        if (targetVolume === 0) backgroundMusic.pause();
+                        clearInterval(fadeInterval);
+                    }
+                }, intervalTime);
+            }
+
+            musicToggle.addEventListener('click', () => {
+                isPlaying = !isPlaying;
+                if (isPlaying) { playIcon.classList.add('hidden'); pauseIcon.classList.remove('hidden'); fadeAudio(0.7, 500); } 
+                else { playIcon.classList.remove('hidden'); pauseIcon.classList.add('hidden'); fadeAudio(0, 500); }
+            });
+
+            const formatTime = (seconds) => { const minutes = Math.floor(seconds / 60); const secs = Math.floor(seconds % 60); return `${minutes}:${secs < 10 ? '0' : ''}${secs}`; }
+            backgroundMusic.addEventListener('loadedmetadata', () => { totalDurationEl.textContent = formatTime(backgroundMusic.duration); musicScrubber.max = backgroundMusic.duration; });
+            backgroundMusic.addEventListener('timeupdate', () => { currentTimeEl.textContent = formatTime(backgroundMusic.currentTime); musicScrubber.value = backgroundMusic.currentTime; });
+            musicScrubber.addEventListener('input', () => { backgroundMusic.currentTime = musicScrubber.value; });
+        });
+    </script>
+</body>
+</html>
